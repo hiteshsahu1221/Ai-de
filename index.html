@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Debate Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090f;--sur:#0e1118;--card:#151c26;--card2:#1c2433;
+  --b1:#222d3c;--b2:#2d3a4d;--text:#dce4f0;--mu:#47566a;--mu2:#697a8f;
+  --lib:#3b82f6;--bal:#f59e0b;--con:#ef4444;--ok:#10b981;--info:#6366f1;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'Source Sans 3',sans-serif;font-size:14px;display:flex;flex-direction:column;}
+
+/* TICKER */
+.ticker{height:30px;background:var(--con);display:flex;align-items:center;overflow:hidden;flex-shrink:0;}
+.tlbl{font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:3px;background:#fff;color:var(--con);padding:0 12px;height:100%;display:flex;align-items:center;flex-shrink:0;}
+.tscrl{flex:1;overflow:hidden;padding:0 8px;}
+.ttxt{display:inline-block;white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;animation:tick 50s linear infinite;}
+@keyframes tick{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+
+/* TOPBAR */
+.top{height:48px;background:var(--sur);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0;}
+.brand{font-family:'Oswald',sans-serif;line-height:1.1;flex-shrink:0;}
+.bm{font-size:17px;font-weight:700;letter-spacing:2px;}
+.bs{font-size:8px;letter-spacing:4px;color:var(--con);}
+.vdiv{width:1px;height:22px;background:var(--b1);flex-shrink:0;}
+.nav{display:flex;gap:1px;overflow-x:auto;flex:1;}
+.nav::-webkit-scrollbar{height:0;}
+.nb{font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:1px;padding:5px 10px;border:none;background:none;color:var(--mu2);cursor:pointer;border-radius:4px;transition:all .15s;white-space:nowrap;flex-shrink:0;}
+.nb:hover{color:var(--text);background:rgba(255,255,255,.05);}
+.nb.on{color:var(--text);background:rgba(255,255,255,.08);}
+.lpill{display:flex;align-items:center;gap:4px;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);border-radius:20px;padding:2px 8px;font-family:'Oswald',sans-serif;font-size:9px;letter-spacing:2px;color:var(--con);flex-shrink:0;}
+.ldot{width:4px;height:4px;border-radius:50%;background:var(--con);animation:bld 1.2s infinite;}
+@keyframes bld{0%,100%{opacity:1}50%{opacity:.1}}
+.sr{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.sc{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--mu2);}
+.sd{width:5px;height:5px;border-radius:50%;background:var(--mu);transition:background .3s;}
+.sd.on{background:var(--ok);box-shadow:0 0 4px var(--ok);}
+.sd.off{background:var(--con);}
+.clk{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mu2);}
+
+/* BODY */
+.wrap{display:flex;flex:1;overflow:hidden;}
+.sb{width:185px;flex-shrink:0;background:var(--sur);border-right:1px solid var(--b1);overflow-y:auto;display:flex;flex-direction:column;}
+.sb::-webkit-scrollbar{width:2px;}.sb::-webkit-scrollbar-thumb{background:var(--b1);}
+.sbs{padding:10px;border-bottom:1px solid var(--b1);}
+.sbt{font-family:'Oswald',sans-serif;font-size:9px;letter-spacing:3px;color:var(--mu);margin-bottom:7px;}
+.sba{display:flex;align-items:center;gap:5px;padding:5px 6px;border-radius:4px;margin-bottom:1px;}
+.sbad{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.sban{font-size:11px;font-weight:600;}.sbar{font-size:9px;color:var(--mu2);}
+.sbe{padding:5px;border-radius:4px;cursor:pointer;transition:background .15s;margin-bottom:2px;}
+.sbe:hover{background:rgba(255,255,255,.04);}
+.sbet{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sbem{font-size:9px;color:var(--mu2);}
+.con{flex:1;overflow-y:auto;padding:14px;}
+.con::-webkit-scrollbar{width:3px;}.con::-webkit-scrollbar-thumb{background:var(--b1);}
+.page{display:none;}.page.on{display:block;}
+.ph{margin-bottom:14px;}
+.pt{font-family:'Oswald',sans-serif;font-size:20px;letter-spacing:2px;margin-bottom:2px;}
+.ps{font-size:12px;color:var(--mu2);}
+
+/* SETUP */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:800px;}
+.sc2{background:var(--card);border:1px solid var(--b1);border-radius:9px;padding:13px;}
+.sch{display:flex;align-items:center;gap:7px;margin-bottom:7px;}
+.sci{font-size:16px;}.sct{font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:1px;}
+.sbdg{margin-left:auto;font-size:9px;padding:2px 6px;border-radius:20px;background:var(--b1);color:var(--mu2);font-weight:600;white-space:nowrap;}
+.sbdg.ok{background:rgba(16,185,129,.15);color:var(--ok);}
+.scd{font-size:12px;color:var(--mu2);line-height:1.7;margin-bottom:8px;}
+.scs{font-size:11px;color:var(--mu2);line-height:2.2;margin-bottom:8px;}
+.scs a{color:var(--lib);text-decoration:none;}.scs a:hover{text-decoration:underline;}
+.sn{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--b2);font-size:9px;font-weight:700;margin-right:3px;color:var(--text);}
+.ftag{background:rgba(16,185,129,.15);color:var(--ok);font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;margin-left:4px;}
+
+/* FIELDS */
+.fi{margin-bottom:8px;}
+.fl{font-size:9px;letter-spacing:2px;color:var(--mu2);display:block;margin-bottom:3px;font-family:'Oswald',sans-serif;}
+input[type=text],input[type=password],input[type=url],textarea,select{width:100%;background:var(--bg);border:1px solid var(--b1);border-radius:5px;color:var(--text);font-family:'Source Sans 3',sans-serif;font-size:13px;padding:6px 9px;outline:none;transition:border-color .2s;}
+input:focus,textarea:focus,select:focus{border-color:var(--bal);}
+textarea{resize:none;min-height:72px;line-height:1.55;}
+select option{background:var(--card);}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border:none;border-radius:5px;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:1px;cursor:pointer;transition:all .15s;white-space:nowrap;text-decoration:none;}
+.btr{background:var(--con);color:#fff;}
+.btb{background:var(--lib);color:#fff;}
+.btg{background:var(--ok);color:#000;font-weight:700;}
+.btgold{background:var(--bal);color:#000;font-weight:700;}
+.btgh{background:var(--card2);color:var(--text);border:1px solid var(--b1);}
+.btfull{width:100%;justify-content:center;padding:9px;font-size:14px;}
+.btn:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px);}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap;}
+
+/* PROGRESS */
+.pw{background:var(--b1);border-radius:3px;height:3px;overflow:hidden;margin-top:6px;display:none;}
+.pf{height:100%;background:linear-gradient(90deg,var(--lib),var(--bal));border-radius:3px;transition:width .4s;}
+
+/* STUDIO */
+.stl{display:grid;grid-template-columns:1fr 290px;gap:12px;}
+.selrow{display:flex;gap:7px;margin-bottom:8px;}
+.selgrp{flex:1;display:flex;flex-direction:column;gap:2px;}
+.sellbl{font-family:'Oswald',sans-serif;font-size:9px;letter-spacing:2px;color:var(--mu2);}
+.bgprev{width:100%;height:28px;border-radius:5px;border:1px solid var(--b1);margin-top:4px;transition:all .3s;}
+
+/* ANCHORS */
+.as{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0;}
+.ac{background:var(--card);border:1.5px solid var(--b1);border-radius:8px;padding:9px 7px;text-align:center;transition:all .3s;}
+.ac.spk{border-color:currentColor;box-shadow:0 0 12px -5px currentColor;transform:translateY(-2px);}
+.ac.liberal{color:var(--lib);}.ac.balanced{color:var(--bal);}.ac.conservative{color:var(--con);}
+.ae{font-size:18px;margin-bottom:2px;display:block;}
+.an{font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:.5px;}
+.ar{font-size:8px;color:var(--mu2);}
+.ab{display:inline-block;font-size:7px;padding:1px 5px;border:1px solid currentColor;border-radius:20px;margin-top:3px;letter-spacing:1px;font-family:'Oswald',sans-serif;}
+.adts{display:none;gap:2px;justify-content:center;margin-top:3px;}
+.ac.spk .adts{display:flex;}
+.adts span{width:3px;height:3px;border-radius:50%;background:currentColor;animation:db 1s infinite;}
+.adts span:nth-child(2){animation-delay:.2s;}.adts span:nth-child(3){animation-delay:.4s;}
+@keyframes db{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* FEED */
+.feed{background:var(--sur);border:1px solid var(--b1);border-radius:8px;min-height:260px;max-height:340px;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;}
+.feed::-webkit-scrollbar{width:2px;}.feed::-webkit-scrollbar-thumb{background:var(--b1);}
+.fempty{margin:auto;text-align:center;color:var(--mu);}
+.femptyi{font-size:28px;opacity:.2;margin-bottom:6px;}
+.msg{display:flex;gap:7px;animation:mi .3s ease both;}
+@keyframes mi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.mav{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;border:1.5px solid currentColor;}
+.msg.liberal .mav{color:var(--lib);background:rgba(59,130,246,.1);}
+.msg.balanced .mav{color:var(--bal);background:rgba(245,158,11,.1);}
+.msg.conservative .mav{color:var(--con);background:rgba(239,68,68,.1);}
+.msg.system .mav{color:var(--mu2);background:rgba(107,122,141,.1);}
+.mb{flex:1;}
+.mn{font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:.5px;}
+.msg.liberal .mn{color:var(--lib);}.msg.balanced .mn{color:var(--bal);}.msg.conservative .mn{color:var(--con);}.msg.system .mn{color:var(--mu2);}
+.mt2{font-size:9px;color:var(--mu);font-family:'JetBrains Mono',monospace;margin-left:4px;}
+.mtx{font-size:12px;line-height:1.55;color:var(--text);margin-top:1px;}
+
+/* CTRL CARDS */
+.cc{background:var(--card);border:1px solid var(--b1);border-radius:8px;padding:11px;margin-bottom:8px;}
+.ct{font-family:'Oswald',sans-serif;font-size:9px;letter-spacing:3px;color:var(--mu2);margin-bottom:8px;}
+
+/* AUDIO */
+.ablock{background:var(--sur);border:1px solid var(--b1);border-radius:7px;margin-bottom:7px;overflow:hidden;}
+.abh{display:flex;align-items:center;gap:7px;padding:7px 10px;background:var(--card2);border-bottom:1px solid var(--b1);}
+.abhdot{width:7px;height:7px;border-radius:50%;}
+.abhnm{font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:1px;}
+.abhnm.liberal{color:var(--lib);}.abhnm.balanced{color:var(--bal);}.abhnm.conservative{color:var(--con);}
+.abhcnt{font-size:9px;color:var(--mu2);margin-left:auto;}
+.alines{padding:6px;}
+.aline{display:flex;align-items:center;gap:7px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.aline:last-child{border-bottom:none;}
+.alnum{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--mu);width:16px;flex-shrink:0;}
+.altxt{font-size:11px;color:var(--mu2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.alplay{width:24px;height:24px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;transition:all .2s;}
+.alplay.liberal{background:rgba(59,130,246,.2);color:var(--lib);}
+.alplay.balanced{background:rgba(245,158,11,.2);color:var(--bal);}
+.alplay.conservative{background:rgba(239,68,68,.2);color:var(--con);}
+.alplay:hover{filter:brightness(1.4);}
+.alplay.playing{animation:pp .8s infinite;}
+@keyframes pp{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.abfull{padding:0 7px 7px;}
+.abfull audio{width:100%;height:26px;}
+
+/* EPISODES */
+.epg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px;}
+.epc{background:var(--card);border:1px solid var(--b1);border-radius:8px;padding:10px;cursor:pointer;transition:all .2s;}
+.epc:hover{border-color:var(--bal);transform:translateY(-2px);}
+.eptop{font-size:12px;font-weight:600;margin-bottom:5px;line-height:1.4;}
+.epchips{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:4px;}
+.chip{font-size:9px;padding:1px 5px;border-radius:20px;background:var(--b1);color:var(--mu2);font-family:'Oswald',sans-serif;}
+.chip.a{background:rgba(59,130,246,.15);color:var(--lib);}
+.chip.v{background:rgba(16,185,129,.15);color:var(--ok);}
+.chip.l{background:rgba(99,102,241,.15);color:var(--info);}
+.epdate{font-size:9px;color:var(--mu);font-family:'JetBrains Mono',monospace;}
+
+/* SCRIPT VIEWER */
+.svbox{background:var(--card);border:1px solid var(--b1);border-radius:8px;padding:12px;margin-top:10px;}
+.sline{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.sline:last-child{border-bottom:none;}
+.slnm{width:80px;flex-shrink:0;font-family:'Oswald',sans-serif;font-size:9px;padding-top:2px;}
+.slnm.liberal{color:var(--lib);}.slnm.balanced{color:var(--bal);}.slnm.conservative{color:var(--con);}
+.sltxt{flex:1;font-size:12px;line-height:1.55;}
+.slr{font-size:9px;color:var(--mu);font-family:'JetBrains Mono',monospace;margin-left:auto;padding-top:2px;}
+
+/* NEWS */
+.nsres{background:var(--card);border:1px solid var(--b1);border-radius:8px;padding:12px;margin-top:10px;display:none;}
+.nscont{font-size:12px;line-height:1.75;color:var(--text);white-space:pre-wrap;max-height:350px;overflow-y:auto;}
+.nscont::-webkit-scrollbar{width:2px;}.nscont::-webkit-scrollbar-thumb{background:var(--b2);}
+
+/* PIPELINE */
+.pll{display:grid;grid-template-columns:240px 1fr;gap:12px;}
+.pcard{background:var(--card);border:1px solid var(--b1);border-radius:8px;overflow:hidden;}
+.pph{padding:9px 12px;border-bottom:1px solid var(--b1);font-family:'Oswald',sans-serif;font-size:9px;letter-spacing:3px;color:var(--mu2);}
+.pp{padding:10px 12px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:9px;transition:background .15s;}
+.pp:last-child{border-bottom:none;}.pp:hover{background:rgba(255,255,255,.02);}
+.ppi{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.ppin{flex:1;}.ppn{font-size:12px;font-weight:600;}.ppd{font-size:10px;color:var(--mu2);margin-top:1px;}
+.pps{font-size:9px;padding:2px 5px;border-radius:3px;font-family:'Oswald',sans-serif;letter-spacing:1px;white-space:nowrap;}
+.pps.p{background:var(--b1);color:var(--mu2);}
+.pps.r{background:rgba(16,185,129,.15);color:var(--ok);}
+.pps.rn{background:rgba(245,158,11,.15);color:var(--bal);}
+.pps.e{background:rgba(239,68,68,.15);color:var(--con);}
+.pps.m{background:rgba(99,102,241,.15);color:var(--info);}
+
+/* VIDEO STATUS */
+.vsrow{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.vsrow:last-child{border-bottom:none;}
+.vsnm{font-family:'Oswald',sans-serif;font-size:10px;width:45px;flex-shrink:0;}
+.vsst{font-size:9px;padding:2px 6px;border-radius:3px;font-family:'Oswald',sans-serif;}
+.vsst.p{background:var(--b1);color:var(--mu2);}
+.vsst.rn{background:rgba(245,158,11,.15);color:var(--bal);animation:pls 1.5s infinite;}
+@keyframes pls{0%,100%{opacity:1}50%{opacity:.5}}
+.vsst.done{background:rgba(16,185,129,.15);color:var(--ok);}
+.vsst.e{background:rgba(239,68,68,.15);color:var(--con);}
+.vslink{font-size:10px;color:var(--lib);margin-left:auto;text-decoration:none;}
+video{width:100%;border-radius:5px;margin-top:5px;max-height:160px;}
+
+/* PHOTO UPLOAD */
+.photo-row{display:flex;gap:8px;margin-top:8px;}
+.photo-item{flex:1;text-align:center;}
+.photo-item-title{font-family:'Oswald',sans-serif;font-size:9px;letter-spacing:1px;margin-bottom:5px;}
+.photo-thumb{width:40px;height:40px;border-radius:50%;object-fit:cover;margin:0 auto 5px;display:block;border:2px solid currentColor;opacity:0;transition:opacity .3s;}
+.photo-thumb.visible{opacity:1;}
+
+/* TOAST */
+.toast{position:fixed;bottom:14px;right:14px;z-index:1000;background:var(--card2);border:1px solid var(--b2);border-radius:7px;padding:8px 12px;font-size:12px;display:flex;align-items:center;gap:6px;transform:translateY(50px);opacity:0;transition:all .25s;max-width:280px;box-shadow:0 6px 20px rgba(0,0,0,.5);}
+.toast.show{transform:none;opacity:1;}
+.toast.success{border-color:var(--ok);}.toast.error{border-color:var(--con);}
+
+/* MODAL */
+.mdbg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:none;align-items:center;justify-content:center;}
+.mdbg.open{display:flex;}
+.md{background:var(--card);border:1px solid var(--b2);border-radius:10px;padding:16px;width:440px;max-width:93vw;max-height:85vh;overflow-y:auto;}
+.md h3{font-family:'Oswald',sans-serif;font-size:15px;letter-spacing:1px;margin-bottom:10px;}
+.mdf{display:flex;gap:6px;justify-content:flex-end;margin-top:10px;}
+.mdbody{font-size:12px;line-height:1.8;color:var(--mu2);}
+.mdbody b{color:var(--text);}.mdbody code{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--bal);background:var(--bg);padding:1px 4px;border-radius:3px;}
+.mdbody a{color:var(--lib);}
+
+@media(max-width:680px){
+  .stl,.pll,.sg{grid-template-columns:1fr;}
+  .sb{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="ticker">
+  <div class="tlbl">BREAKING</div>
+  <div class="tscrl">
+    <span class="ttxt" id="tickerTxt">🔴 AI DEBATE STUDIO — FULLY AUTOMATIC &nbsp;|&nbsp; Topic do → AI news search → Script → Human Voice → Avatar Video &nbsp;|&nbsp; 9 Languages &nbsp;|&nbsp; 100% FREE 🔴</span>
+  </div>
+</div>
+
+<div class="top">
+  <div class="brand"><div class="bm">AI DEBATE</div><div class="bs">STUDIO</div></div>
+  <div class="vdiv"></div>
+  <nav class="nav">
+    <button class="nb on" onclick="nav('setup',this)">⚙️ SETUP</button>
+    <button class="nb" onclick="nav('studio',this)">🎙️ STUDIO</button>
+    <button class="nb" onclick="nav('news',this)">🔍 NEWS</button>
+    <button class="nb" onclick="nav('episodes',this)">📁 EPISODES</button>
+    <button class="nb" onclick="nav('pipeline',this)">🎬 PIPELINE</button>
+  </nav>
+  <div class="lpill"><div class="ldot"></div>LIVE</div>
+  <div class="sr">
+    <div class="sc"><div class="sd" id="sd-api"></div><span>API</span></div>
+    <div class="sc"><div class="sd" id="sd-groq"></div><span>Groq</span></div>
+    <div class="sc"><div class="sd on"></div><span>Voice</span></div>
+    <div class="vdiv"></div>
+    <div class="clk" id="clk">--:--</div>
+  </div>
+</div>
+
+<div class="wrap">
+<div class="sb">
+  <div class="sbs">
+    <div class="sbt">ANCHORS</div>
+    <div class="sba"><div class="sbad" style="background:var(--lib)"></div><div><div class="sban">Priya Sharma</div><div class="sbar">Liberal</div></div></div>
+    <div class="sba"><div class="sbad" style="background:var(--bal)"></div><div><div class="sban">Raj Mehta</div><div class="sbar">Balanced</div></div></div>
+    <div class="sba"><div class="sbad" style="background:var(--con)"></div><div><div class="sban">Vik Rathore</div><div class="sbar">Conservative</div></div></div>
+  </div>
+  <div class="sbs" style="flex:1">
+    <div class="sbt">RECENT</div>
+    <div id="sbEps"><div style="font-size:10px;color:var(--mu)">No episodes</div></div>
+  </div>
+</div>
+
+<div class="con">
+
+<!-- SETUP -->
+<div class="page on" id="page-setup">
+  <div class="ph"><div class="pt">SETUP</div><div class="ps">Ek baar karo — phir sab automatic!</div></div>
+  <div class="sg">
+
+    <div class="sc2">
+      <div class="sch"><span class="sci">🚀</span><span class="sct">STEP 1: HF SPACE URL<span class="ftag">REQUIRED</span></span></div>
+      <div class="scd">Apna HF Space URL daalo. Yeh backend hai jo sab kuch chalata hai.</div>
+      <div class="scs">
+        <span class="sn">1</span><a href="https://huggingface.co/spaces" target="_blank">huggingface.co/spaces</a> → New Space<br>
+        <span class="sn">2</span>SDK: <b style="color:var(--text)">Gradio</b> select karo<br>
+        <span class="sn">3</span>Files upload karo (ZIP ke hf_space folder se)<br>
+        <span class="sn">4</span>Settings → Variables → <code>GROQ_API_KEY</code> add karo<br>
+        <span class="sn">5</span>Space URL copy karo → neeche paste karo
+      </div>
+      <div class="fi">
+        <label class="fl">HF SPACE URL</label>
+        <input type="url" id="apiUrl" placeholder="https://username-ai-debate-studio.hf.space" />
+      </div>
+      <button class="btn btg" onclick="saveUrl()">✅ Save + Test</button>
+      <div id="connSt" style="font-size:11px;margin-top:5px;color:var(--mu2)"></div>
+    </div>
+
+    <div class="sc2">
+      <div class="sch"><span class="sci">⚡</span><span class="sct">GROQ KEY<span class="ftag">FREE</span></span><span class="sbdg" id="bg-groq">Check HF Space</span></div>
+      <div class="scd">Groq key HF Space ke environment mein daalni hai — frontend mein nahi!</div>
+      <div class="scs">
+        <span class="sn">1</span><a href="https://console.groq.com" target="_blank">console.groq.com</a> → Sign up<br>
+        <span class="sn">2</span>API Keys → Create → Copy key<br>
+        <span class="sn">3</span>HF Space → Settings → Variables and Secrets<br>
+        <span class="sn">4</span>New secret: Name=<code>GROQ_API_KEY</code>, Value=key<br>
+        <span class="sn">5</span>Save → Space restart hoga
+      </div>
+    </div>
+
+    <div class="sc2">
+      <div class="sch"><span class="sci">📸</span><span class="sct">ANCHOR PHOTOS</span></div>
+      <div class="scd">Video generation ke liye teeno anchors ki photos upload karo.</div>
+      <div class="photo-row">
+        <div class="photo-item">
+          <div class="photo-item-title" style="color:var(--lib)">PRIYA</div>
+          <img id="thumb-priya" class="photo-thumb" style="border-color:var(--lib)" src="" alt="">
+          <label class="btn btb btfull" style="font-size:10px;padding:4px 7px;cursor:pointer;display:inline-flex;margin-top:3px">
+            📸<input type="file" accept="image/*" style="display:none" onchange="uploadPhoto('priya',this)">
+          </label>
+        </div>
+        <div class="photo-item">
+          <div class="photo-item-title" style="color:var(--bal)">RAJ</div>
+          <img id="thumb-raj" class="photo-thumb" style="border-color:var(--bal)" src="" alt="">
+          <label class="btn btgold btfull" style="font-size:10px;padding:4px 7px;cursor:pointer;display:inline-flex;margin-top:3px">
+            📸<input type="file" accept="image/*" style="display:none" onchange="uploadPhoto('raj',this)">
+          </label>
+        </div>
+        <div class="photo-item">
+          <div class="photo-item-title" style="color:var(--con)">VIK</div>
+          <img id="thumb-vik" class="photo-thumb" style="border-color:var(--con)" src="" alt="">
+          <label class="btn btr btfull" style="font-size:10px;padding:4px 7px;cursor:pointer;display:inline-flex;margin-top:3px">
+            📸<input type="file" accept="image/*" style="display:none" onchange="uploadPhoto('vik',this)">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="sc2">
+      <div class="sch"><span class="sci">🎙️</span><span class="sct">VOICE — gTTS<span class="ftag">FREE</span></span><span class="sbdg ok">Auto</span></div>
+      <div class="scd">Google TTS — free, 9 languages, seedha browser mein play hoga!</div>
+      <div style="background:var(--bg);border-radius:6px;padding:9px;font-size:11px;color:var(--mu2);line-height:1.9">
+        ✅ Hindi, English, Tamil, Bengali, Spanish, French, Arabic, Japanese, German<br>
+        ✅ No API key needed<br>
+        ✅ Audio player — seedha sunna
+      </div>
+      <div style="margin-top:8px;padding:8px;background:var(--bg);border-radius:6px;font-size:11px;color:var(--mu2);line-height:1.9">
+        💰 <b style="color:var(--ok)">Total cost: ₹0</b><br>
+        ⚡ Groq: Free 14,400 req/day<br>
+        🎙️ gTTS: Free forever<br>
+        🎬 SadTalker: Free on HF GPU
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STUDIO -->
+<div class="page" id="page-studio">
+  <div class="stl">
+    <div>
+      <div class="selrow">
+        <div class="selgrp">
+          <span class="sellbl">🌍 LANGUAGE</span>
+          <select id="langSel" onchange="updateBG()">
+            <option value="english">🇬🇧 English</option>
+            <option value="hindi">🇮🇳 Hindi</option>
+            <option value="hinglish">🇮🇳 Hinglish</option>
+            <option value="tamil">🇮🇳 Tamil</option>
+            <option value="bengali">🇮🇳 Bengali</option>
+            <option value="spanish">🇪🇸 Spanish</option>
+            <option value="french">🇫🇷 French</option>
+            <option value="arabic">🇸🇦 Arabic</option>
+            <option value="japanese">🇯🇵 Japanese</option>
+            <option value="german">🇩🇪 German</option>
+          </select>
+        </div>
+        <div class="selgrp">
+          <span class="sellbl">🎨 BACKGROUND</span>
+          <select id="bgSel" onchange="updateBG()">
+            <option value="linear-gradient(135deg,#0d1117 0%,#1a1f2e 100%)">🌑 Dark Studio</option>
+            <option value="linear-gradient(135deg,#e8eef5 0%,#f5f8fc 100%)">☀️ Light Studio</option>
+            <option value="linear-gradient(180deg,#87CEEB 0%,#98d4f0 40%,#4a7c3f 40%,#2d4a1e 100%)">🌿 Outdoor</option>
+            <option value="linear-gradient(135deg,#2c1810 0%,#4a3020 100%)">🏛️ Parliament</option>
+            <option value="#c0392b">🔴 Breaking Red</option>
+            <option value="#0a1628">🔵 Navy Blue</option>
+            <option value="#000">⬛ Black</option>
+          </select>
+        </div>
+      </div>
+      <div class="bgprev" id="bgPrev"></div>
+      <div class="as">
+        <div class="ac liberal" id="ac-priya"><span class="ae">🧑‍💼</span><div class="an">PRIYA</div><div class="ar">Liberal</div><div class="ab">LIBERAL</div><div class="adts"><span></span><span></span><span></span></div></div>
+        <div class="ac balanced" id="ac-raj"><span class="ae">👨‍💼</span><div class="an">RAJ</div><div class="ar">Moderator</div><div class="ab">BALANCED</div><div class="adts"><span></span><span></span><span></span></div></div>
+        <div class="ac conservative" id="ac-vik"><span class="ae">👩‍💼</span><div class="an">VIK</div><div class="ar">Conservative</div><div class="ab">CONSERVATIVE</div><div class="adts"><span></span><span></span><span></span></div></div>
+      </div>
+      <div class="feed" id="feed">
+        <div class="fempty"><div class="femptyi">📡</div><div style="font-size:12px">Topic do — AI automatic debate karega!</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="cc">
+        <div class="ct">📰 FULLY AUTO DEBATE</div>
+        <div class="fi"><label class="fl">TOPIC (ANY LANGUAGE)</label>
+          <textarea id="topicIn" placeholder="Koi bhi topic...&#10;&#10;AI automatically:&#10;✓ News search karega&#10;✓ Script banayega&#10;✓ Debate karayega"></textarea></div>
+        <div style="display:flex;gap:7px;align-items:center;margin-bottom:8px">
+          <label class="fl" style="margin:0;white-space:nowrap">Rounds:</label>
+          <select id="roundsSel" style="width:auto">
+            <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option>
+          </select>
+        </div>
+        <button class="btn btr btfull" id="genBtn" onclick="fullDebate()">🚀 AUTO DEBATE SHURU KARO</button>
+        <div class="pw" id="sp"><div class="pf" id="spf" style="width:0%"></div></div>
+        <div id="genSt" style="font-size:10px;color:var(--mu2);margin-top:5px;text-align:center"></div>
+      </div>
+      <div class="cc" id="vcCard" style="display:none">
+        <div class="ct">🎙️ VOICE — gTTS</div>
+        <p style="font-size:11px;color:var(--mu2);margin-bottom:7px">Script ready! Voices generate karo aur seedha suno.</p>
+        <button class="btn btb btfull" id="voiceBtn" onclick="genVoices()">🔊 VOICES BANAO + SUNO</button>
+        <div class="pw" id="vp"><div class="pf" id="vpf" style="width:0%"></div></div>
+        <div id="audioSection" style="margin-top:8px"></div>
+      </div>
+      <div class="cc" id="vidCard" style="display:none">
+        <div class="ct">🎬 AVATAR VIDEO — SadTalker</div>
+        <div style="display:flex;gap:7px;margin-bottom:8px;align-items:center">
+          <label class="fl" style="margin:0;white-space:nowrap">Engine:</label>
+          <select id="vidEngine" style="width:auto">
+            <option value="sadtalker">SadTalker (Realistic)</option>
+          </select>
+        </div>
+        <button class="btn btg btfull" id="vidBtn" onclick="genVideos()">🎬 VIDEOS BANAO</button>
+        <div class="pw" id="vidp"><div class="pf" id="vidpf" style="width:0%"></div></div>
+        <div id="videoStatus" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEWS -->
+<div class="page" id="page-news">
+  <div class="ph"><div class="pt">NEWS RESEARCH</div><div class="ps">Topic search → Studio mein use karo.</div></div>
+  <div style="max-width:640px">
+    <div class="cc">
+      <div class="ct">🔍 SEARCH</div>
+      <div class="fi"><label class="fl">TOPIC</label>
+        <input type="text" id="nsQ" placeholder="India economy, AI, elections..." onkeydown="if(event.key==='Enter')searchNews()"/></div>
+      <div style="display:flex;gap:7px">
+        <select id="nsLang" style="width:auto">
+          <option value="english">English</option><option value="hindi">Hindi</option>
+          <option value="hinglish">Hinglish</option><option value="tamil">Tamil</option>
+          <option value="bengali">Bengali</option><option value="spanish">Spanish</option>
+          <option value="french">French</option><option value="arabic">Arabic</option>
+          <option value="japanese">Japanese</option><option value="german">German</option>
+        </select>
+        <button class="btn btb" id="nsBtn" onclick="searchNews()">🔍 Search</button>
+        <button class="btn btgold" id="nsUseBtn" style="display:none" onclick="useInStudio()">🎙️ Studio mein use karo</button>
+      </div>
+      <div class="pw" id="nsp"><div class="pf" id="nspf" style="width:0%"></div></div>
+    </div>
+    <div class="nsres" id="nsRes">
+      <div style="font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:2px;color:var(--mu2);margin-bottom:8px" id="nsResTitle"></div>
+      <div class="nscont" id="nsCont"></div>
+    </div>
+  </div>
+</div>
+
+<!-- EPISODES -->
+<div class="page" id="page-episodes">
+  <div class="ph"><div class="pt">EPISODES</div><div class="ps">All generated debates.</div></div>
+  <div class="epg" id="epG"></div>
+  <div id="epDet" style="display:none">
+    <div class="btnrow" style="margin-bottom:10px">
+      <button class="btn btgh" onclick="closeEp()">← Back</button>
+      <div style="font-family:'Oswald',sans-serif;font-size:15px;align-self:center" id="epT"></div>
+    </div>
+    <div class="svbox" id="svbox"></div>
+    <div class="btnrow" style="margin-top:8px">
+      <button class="btn btgh" onclick="dlScript()">📄 Script</button>
+      <button class="btn" style="margin-left:auto;background:rgba(239,68,68,.15);color:var(--con);border:1px solid rgba(239,68,68,.3)" onclick="delEp()">🗑️ Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIPELINE -->
+<div class="page" id="page-pipeline">
+  <div class="ph"><div class="pt">PIPELINE</div><div class="ps">Complete production — Script → Voice → Video → YouTube</div></div>
+  <div class="pll">
+    <div>
+      <div class="cc">
+        <div class="ct">EPISODE SELECT</div>
+        <select id="pEpSel" onchange="selPipeEp()"><option value="">-- Select --</option></select>
+        <div id="pEpInfo" style="font-size:10px;color:var(--mu2);margin-top:5px"></div>
+      </div>
+      <div class="cc" style="margin-top:8px">
+        <div class="ct">ENGINE</div>
+        <select id="pEngine"><option value="sadtalker">SadTalker (Realistic)</option></select>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--b1);border-radius:8px;padding:11px;margin-top:8px">
+        <div style="font-family:'Oswald',sans-serif;font-size:9px;letter-spacing:3px;color:var(--mu2);margin-bottom:7px">COST</div>
+        <div style="font-size:11px;color:var(--mu2);line-height:1.9">
+          💰 <b style="color:var(--ok)">₹0 / month</b><br>
+          ⚡ Groq: Free<br>🎙️ gTTS: Free<br>🎬 HF Space: Free
+        </div>
+      </div>
+    </div>
+    <div class="pcard">
+      <div class="pph">PIPELINE STEPS</div>
+      <div class="pp"><div class="ppi" style="background:rgba(99,102,241,.1)">🔍</div><div class="ppin"><div class="ppn">News + Script</div><div class="ppd">Groq LLaMA 3.3 70B</div></div><div class="pps p" id="pp1">Pending</div><button class="btn btgh" style="font-size:10px;padding:3px 7px" onclick="nav('studio',null)">Studio</button></div>
+      <div class="pp"><div class="ppi" style="background:rgba(16,185,129,.1)">🎙️</div><div class="ppin"><div class="ppn">Voice</div><div class="ppd">gTTS — 9 languages</div></div><div class="pps p" id="pp2">Pending</div><button class="btn btgh" style="font-size:10px;padding:3px 7px" onclick="pVoices()">Run</button></div>
+      <div class="pp"><div class="ppi" style="background:rgba(245,158,11,.1)">🎬</div><div class="ppin"><div class="ppn">SadTalker Video</div><div class="ppd">HF Space GPU</div></div><div class="pps p" id="pp3">Pending</div><button class="btn btgh" style="font-size:10px;padding:3px 7px" onclick="pVideos()">Run</button></div>
+      <div class="pp"><div class="ppi" style="background:rgba(16,185,129,.1)">📥</div><div class="ppin"><div class="ppn">Download</div><div class="ppd">Script + Audio + Video</div></div><div class="pps p" id="pp4">Pending</div><button class="btn btgh" style="font-size:10px;padding:3px 7px" onclick="pDl()">Download</button></div>
+      <div class="pp" style="opacity:.6"><div class="ppi" style="background:rgba(255,255,255,.04)">🎞️</div><div class="ppin"><div class="ppn">Premiere Pro</div><div class="ppd">Split screen + lower thirds</div></div><div class="pps m">Manual</div><button class="btn btgh" style="font-size:10px;padding:3px 7px" onclick="showPremiereModal()">Guide</button></div>
+      <div class="pp" style="opacity:.6"><div class="ppi" style="background:rgba(255,50,50,.04)">▶️</div><div class="ppin"><div class="ppn">YouTube</div><div class="ppd">SEO + thumbnail</div></div><div class="pps m">Manual</div><button class="btn btgh" style="font-size:10px;padding:3px 7px" onclick="showYTModal()">Guide</button></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- content -->
+</div><!-- wrap -->
+
+<div class="toast" id="toast"></div>
+<div class="mdbg" id="mdbg" onclick="if(event.target===this)closeModal()">
+  <div class="md"><h3 id="mdT"></h3><div class="mdbody" id="mdB"></div><div class="mdf"><button class="btn btgh" onclick="closeModal()">Close</button></div></div>
+</div>
+
+<script>
+// ── CONFIG ─────────────────────────────────────────────
+let API = (localStorage.getItem('hf_url') || '').replace(/\/$/,'');
+let curEp=null,curEpId=null,nsLast=null,curAudio=null;
+const CLS={priya:'liberal',raj:'balanced',vik:'conservative'};
+const EMO={priya:'🧑‍💼',raj:'👨‍💼',vik:'👩‍💼'};
+const DOTC={liberal:'var(--lib)',balanced:'var(--bal)',conservative:'var(--con)'};
+
+if(API) document.getElementById('apiUrl').value=API;
+
+// Clock
+setInterval(()=>{document.getElementById('clk').textContent=new Date().toLocaleTimeString('en-IN',{hour12:false});},1000);
+
+// Nav
+function nav(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('page-'+id).classList.add('on');
+  if(btn)btn.classList.add('on');
+  if(id==='episodes')loadEps();
+  if(id==='pipeline')loadPipeEps();
+}
+
+// Toast
+function toast(msg,type='info'){
+  const t=document.getElementById('toast');
+  t.textContent=(type==='success'?'✅ ':type==='error'?'❌ ':'ℹ️ ')+msg;
+  t.className='toast show '+type;
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// Modal
+function showModal(ti,html){document.getElementById('mdT').textContent=ti;document.getElementById('mdB').innerHTML=html;document.getElementById('mdbg').classList.add('open');}
+function closeModal(){document.getElementById('mdbg').classList.remove('open');}
+
+// Get API URL
+function getAPI(){
+  const u=(document.getElementById('apiUrl').value||API).trim().replace(/\/$/,'');
+  if(!u){toast('Setup tab mein HF Space URL daalo!','error');throw new Error('No URL');}
+  return u;
+}
+
+// Save + Test
+async function saveUrl(){
+  const url=document.getElementById('apiUrl').value.trim().replace(/\/$/,'');
+  if(!url){toast('URL daalo!','error');return;}
+  API=url;
+  localStorage.setItem('hf_url',url);
+  const el=document.getElementById('connSt');
+  el.textContent='Testing...';el.style.color='var(--mu2)';
+  try{
+    const r=await fetch(url+'/api/status',{mode:'cors'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    const groqOk=d.groq;
+    el.textContent=groqOk?'✅ Connected! Groq key set hai.':'✅ Connected! ❌ Groq key set nahi — HF Space Settings mein add karo.';
+    el.style.color=groqOk?'var(--ok)':'var(--con)';
+    document.getElementById('sd-api').className='sd on';
+    document.getElementById('sd-groq').className='sd '+(groqOk?'on':'off');
+    const bg=document.getElementById('bg-groq');
+    bg.textContent=groqOk?'✓ Set in HF':'❌ Not set';
+    bg.className='sbdg'+(groqOk?' ok':'');
+    toast('Connected!','success');
+    loadSbEps();
+  }catch(e){
+    el.textContent='❌ Connection failed. URL sahi hai? Space running hai?';
+    el.style.color='var(--con)';
+    document.getElementById('sd-api').className='sd off';
+    toast('Connection failed: '+e.message,'error');
+  }
+}
+
+// Photo upload
+async function uploadPhoto(anchorId,input){
+  const file=input.files[0];if(!file)return;
+  try{
+    const url=getAPI();
+    const fd=new FormData();
+    fd.append('anchor_id',anchorId);fd.append('file',file);
+    const r=await fetch(url+'/api/upload-photo',{method:'POST',body:fd,mode:'cors'});
+    if(!r.ok){const e=await r.text();throw new Error(e);}
+    const data=await r.json();
+    const thumb=document.getElementById('thumb-'+anchorId);
+    if(thumb){thumb.src=url+data.url;thumb.classList.add('visible');}
+    toast(anchorId+' photo uploaded!','success');
+  }catch(e){toast('Upload error: '+e.message,'error');}
+}
+
+// BG
+function updateBG(){document.getElementById('bgPrev').style.background=document.getElementById('bgSel').value;}
+updateBG();
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function setSpeaking(id){
+  ['priya','raj','vik'].forEach(a=>document.getElementById('ac-'+a)?.classList.remove('spk'));
+  if(id)document.getElementById('ac-'+id)?.classList.add('spk');
+}
+function addMsg(anchor,name,text){
+  const feed=document.getElementById('feed');
+  feed.querySelector('.fempty')?.remove();
+  const d=document.createElement('div');
+  d.className='msg '+(anchor==='system'?'system':CLS[anchor]);
+  d.innerHTML=`<div class="mav">${anchor==='system'?'📌':EMO[anchor]}</div>
+    <div class="mb"><div><span class="mn">${name.toUpperCase()}</span><span class="mt2">${new Date().toLocaleTimeString('en-IN',{hour12:false})}</span></div>
+    <div class="mtx">${text}</div></div>`;
+  feed.appendChild(d);feed.scrollTop=feed.scrollHeight;
+}
+function setSt(msg){document.getElementById('genSt').textContent=msg;}
+function setProg(p){document.getElementById('sp').style.display='block';document.getElementById('spf').style.width=p+'%';}
+
+// ── FULLY AUTO DEBATE ──────────────────────────────────
+async function fullDebate(){
+  const topic=document.getElementById('topicIn').value.trim();
+  if(!topic){toast('Topic daalo!','error');return;}
+  let url;try{url=getAPI();}catch{return;}
+  const btn=document.getElementById('genBtn');
+  btn.disabled=true;btn.textContent='⏳ Working...';
+  setProg(5);setSt('🔍 News research ho rahi hai...');
+  document.getElementById('feed').innerHTML='<div class="fempty"><div class="femptyi">🔍</div><div style="font-size:12px">AI news search kar raha hai...</div></div>';
+  document.getElementById('tickerTxt').textContent='🔴 LIVE: '+topic.substring(0,80)+' | AI DEBATE STUDIO';
+  const lang=document.getElementById('langSel').value;
+  const rounds=parseInt(document.getElementById('roundsSel').value);
+  try{
+    const r=await fetch(url+'/api/generate-script',{
+      method:'POST',mode:'cors',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({topic,rounds,language:lang})
+    });
+    if(!r.ok){const e=await r.json();throw new Error(e.detail||'Script error');}
+    const data=await r.json();
+    curEp=data;curEpId=data.episode_id;
+    setProg(80);setSt('✅ Script ready!');
+    addMsg('system','BREAKING NEWS',topic.substring(0,180));
+    for(const line of data.lines){
+      setSpeaking(line.anchor);await sleep(110);
+      addMsg(line.anchor,line.name,line.text);
+      setSpeaking(null);await sleep(70);
+    }
+    setProg(100);setTimeout(()=>document.getElementById('sp').style.display='none',500);setSt('');
+    document.getElementById('vcCard').style.display='block';
+    document.getElementById('pp1').textContent='Done ✓';document.getElementById('pp1').className='pps r';
+    toast('Debate ready! Voices generate karo.','success');
+    loadSbEps();
+  }catch(e){toast(e.message||'Error!','error');setSt('❌ '+e.message);}
+  btn.disabled=false;btn.textContent='🚀 AUTO DEBATE SHURU KARO';
+}
+
+// ── AUDIO PLAYER ───────────────────────────────────────
+function buildAudio(results){
+  const sec=document.getElementById('audioSection');sec.innerHTML='';
+  const byA={};
+  for(const r of results){
+    if(r.status!=='ok')continue;
+    if(!byA[r.anchor])byA[r.anchor]={name:r.name,lines:[]};
+    byA[r.anchor].lines.push(r);
+  }
+  const url=getAPI();
+  for(const[anchor,info]of Object.entries(byA)){
+    const cls=CLS[anchor];
+    const block=document.createElement('div');block.className='ablock';
+    block.innerHTML=`<div class="abh"><div class="abhdot" style="background:${DOTC[cls]}"></div>
+      <span class="abhnm ${cls}">${info.name.toUpperCase()}</span>
+      <span class="abhcnt">${info.lines.length} lines</span></div>
+      <div class="alines" id="al-${anchor}"></div>
+      <div class="abfull"><audio id="ap-${anchor}" controls preload="none">
+        <source src="${url}${info.lines[0].url}" type="audio/mpeg"></audio></div>`;
+    sec.appendChild(block);
+    const ld=document.getElementById('al-'+anchor);
+    info.lines.forEach((line,i)=>{
+      const item=document.createElement('div');item.className='aline';
+      item.innerHTML=`<span class="alnum">${i+1}</span>
+        <span class="altxt" title="${line.text}">${line.text}</span>
+        <button class="alplay ${cls}" onclick="playLine('${anchor}','${url}${line.url}',this)">▶</button>`;
+      ld.appendChild(item);
+    });
+  }
+}
+
+function playLine(anchor,audioUrl,btn){
+  if(curAudio){curAudio.pause();curAudio.currentTime=0;}
+  document.querySelectorAll('.alplay.playing').forEach(b=>{b.textContent='▶';b.classList.remove('playing');});
+  const player=document.getElementById('ap-'+anchor);
+  if(!player){toast('Player not found','error');return;}
+  player.src=audioUrl;
+  const playPromise=player.play();
+  if(playPromise!==undefined){
+    playPromise.then(()=>{
+      curAudio=player;btn.textContent='⏸';btn.classList.add('playing');
+      player.onended=()=>{btn.textContent='▶';btn.classList.remove('playing');curAudio=null;};
+    }).catch(e=>{
+      toast('Audio play nahi hua: '+e.message,'error');
+    });
+  }
+}
+
+// ── GENERATE VOICES ────────────────────────────────────
+async function genVoices(){
+  if(!curEpId){toast('Script generate karo pehle!','error');return;}
+  let url;try{url=getAPI();}catch{return;}
+  const btn=document.getElementById('voiceBtn');
+  btn.disabled=true;btn.textContent='⏳ Generating...';
+  document.getElementById('vp').style.display='block';
+  document.getElementById('vpf').style.width='5%';
+  const lang=document.getElementById('langSel').value;
+  try{
+    const r=await fetch(url+'/api/generate-all-voices',{
+      method:'POST',mode:'cors',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({episode_id:curEpId,language:lang})
+    });
+    if(!r.ok){const e=await r.json();throw new Error(e.detail||'Voice error');}
+    const data=await r.json();
+    document.getElementById('vpf').style.width='100%';
+    buildAudio(data.results);
+    document.getElementById('vidCard').style.display='block';
+    document.getElementById('pp2').textContent='Done ✓';document.getElementById('pp2').className='pps r';
+    toast('Voices ready! ▶ play karo sunne ke liye.','success');
+  }catch(e){toast(e.message||'Voice error!','error');}
+  btn.disabled=false;btn.textContent='🔊 VOICES BANAO + SUNO';
+  setTimeout(()=>document.getElementById('vp').style.display='none',500);
+}
+
+// ── GENERATE VIDEOS ────────────────────────────────────
+async function genVideos(){
+  if(!curEpId){toast('Script + voices generate karo pehle!','error');return;}
+  let url;try{url=getAPI();}catch{return;}
+  const engine=document.getElementById('vidEngine').value;
+  const btn=document.getElementById('vidBtn');
+  btn.disabled=true;btn.textContent='⏳ Generating...';
+  document.getElementById('vidp').style.display='block';
+  const vsDiv=document.getElementById('videoStatus');
+  vsDiv.innerHTML=['priya','raj','vik'].map(a=>`
+    <div class="vsrow" id="vsrow-${a}">
+      <span class="vsnm" style="color:${DOTC[CLS[a]]}">${a.toUpperCase()}</span>
+      <span class="vsst rn" id="vs-${a}">Processing...</span>
+    </div>`).join('');
+  let done=0;
+  for(const anchor of['priya','raj','vik']){
+    try{
+      const r=await fetch(url+'/api/generate-video',{
+        method:'POST',mode:'cors',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({episode_id:curEpId,anchor_id:anchor,engine})
+      });
+      const data=await r.json();
+      const el=document.getElementById('vs-'+anchor);
+      if(data.status==='done'){
+        el.textContent='Done ✓';el.className='vsst done';done++;
+        const row=document.getElementById('vsrow-'+anchor);
+        // Download link
+        const a=document.createElement('a');
+        a.href=url+data.url;a.download=data.filename;a.className='vslink';a.textContent='📥 Download';
+        row.appendChild(a);
+        // Video preview
+        const vid=document.createElement('video');
+        vid.src=url+data.url;vid.controls=true;vid.style.cssText='width:100%;border-radius:5px;margin-top:5px;max-height:150px;';
+        row.parentElement.appendChild(vid);
+        toast(anchor+' video ready!','success');
+      }else{
+        el.textContent=data.detail||'Error';el.className='vsst e';
+      }
+    }catch(e){
+      const el=document.getElementById('vs-'+anchor);
+      if(el){el.textContent=e.message.substring(0,25);el.className='vsst e';}
+    }
+    document.getElementById('vidpf').style.width=Math.round((['priya','raj','vik'].indexOf(anchor)+1)/3*100)+'%';
+    await sleep(500);
+  }
+  document.getElementById('pp3').textContent=done+'/3 ✓';
+  document.getElementById('pp3').className=done===3?'pps r':'pps rn';
+  btn.disabled=false;btn.textContent='🎬 VIDEOS BANAO';
+  setTimeout(()=>document.getElementById('vidp').style.display='none',800);
+}
+
+// ── NEWS SEARCH ────────────────────────────────────────
+async function searchNews(){
+  const q=document.getElementById('nsQ').value.trim();
+  if(!q){toast('Topic daalo!','error');return;}
+  let url;try{url=getAPI();}catch{return;}
+  const btn=document.getElementById('nsBtn');
+  btn.disabled=true;btn.textContent='⏳...';
+  document.getElementById('nsp').style.display='block';
+  document.getElementById('nspf').style.width='10%';
+  try{
+    const lang=document.getElementById('nsLang').value;
+    const r=await fetch(url+'/api/search-news',{
+      method:'POST',mode:'cors',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({query:q,language:lang})
+    });
+    if(!r.ok){const e=await r.json();throw new Error(e.detail||'Search error');}
+    const data=await r.json();
+    nsLast=data;document.getElementById('nspf').style.width='100%';
+    document.getElementById('nsRes').style.display='block';
+    document.getElementById('nsResTitle').textContent='📰 '+q.toUpperCase()+' — '+lang.toUpperCase();
+    document.getElementById('nsCont').textContent=data.summary;
+    document.getElementById('nsUseBtn').style.display='inline-flex';
+    toast('Research ready!','success');
+  }catch(e){toast(e.message||'Search error!','error');}
+  btn.disabled=false;btn.textContent='🔍 Search';
+  setTimeout(()=>document.getElementById('nsp').style.display='none',400);
+}
+
+function useInStudio(){
+  if(!nsLast)return;
+  document.getElementById('topicIn').value=nsLast.query+'\n\n'+nsLast.summary.substring(0,350);
+  document.getElementById('langSel').value=document.getElementById('nsLang').value;
+  updateBG();
+  nav('studio',document.querySelectorAll('.nb')[1]);
+  toast('News Studio mein load ho gayi!','success');
+}
+
+// ── EPISODES ───────────────────────────────────────────
+async function loadEps(){
+  let url;try{url=getAPI();}catch{return;}
+  try{
+    const r=await fetch(url+'/api/episodes',{mode:'cors'});
+    const eps=await r.json();
+    const grid=document.getElementById('epG');
+    document.getElementById('epDet').style.display='none';grid.style.display='grid';
+    if(!eps.length){grid.innerHTML='<div style="color:var(--mu);font-size:12px">No episodes. Studio mein debate generate karo.</div>';return;}
+    grid.innerHTML=eps.map(ep=>`
+      <div class="epc" onclick="openEp('${ep.episode_id}')">
+        <div class="eptop">${ep.topic.substring(0,45)}${ep.topic.length>45?'...':''}</div>
+        <div class="epchips">
+          <span class="chip l">🌍 ${ep.language||'EN'}</span>
+          <span class="chip">${ep.rounds}R·${ep.lines_count}L</span>
+          ${ep.audio_count?`<span class="chip a">🔊${ep.audio_count}</span>`:''}
+          ${ep.video_count?`<span class="chip v">🎬${ep.video_count}</span>`:''}
+        </div>
+        <div class="epdate">${new Date(ep.created_at*1000).toLocaleString('en-IN')}</div>
+      </div>`).join('');
+  }catch(e){}
+}
+
+async function openEp(id){
+  let url;try{url=getAPI();}catch{return;}
+  try{
+    const r=await fetch(url+'/api/episodes/'+id,{mode:'cors'});
+    const data=await r.json();
+    curEp=data;curEpId=id;
+    document.getElementById('epG').style.display='none';
+    document.getElementById('epDet').style.display='block';
+    document.getElementById('epT').textContent=data.topic.substring(0,40);
+    document.getElementById('svbox').innerHTML=data.lines.map(l=>`
+      <div class="sline"><div class="slnm ${CLS[l.anchor]}">${l.name}</div>
+      <div class="sltxt">${l.text}</div><div class="slr">R${l.round}</div></div>`).join('');
+  }catch(e){toast(e.message,'error');}
+}
+function closeEp(){document.getElementById('epG').style.display='grid';document.getElementById('epDet').style.display='none';loadEps();}
+async function delEp(){
+  if(!curEpId||!confirm('Delete?'))return;
+  let url;try{url=getAPI();}catch{return;}
+  await fetch(url+'/api/episodes/'+curEpId,{method:'DELETE',mode:'cors'});
+  toast('Deleted!','success');closeEp();
+}
+function dlScript(){
+  if(!curEp)return;
+  const b=new Blob([JSON.stringify(curEp,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=curEpId+'_script.json';a.click();
+}
+
+// Sidebar
+async function loadSbEps(){
+  let url;try{url=getAPI();}catch{return;}
+  try{
+    const r=await fetch(url+'/api/episodes',{mode:'cors'}),eps=await r.json();
+    const div=document.getElementById('sbEps');
+    div.innerHTML=eps.slice(0,5).map(ep=>`
+      <div class="sbe" onclick="nav('episodes',null);openEp('${ep.episode_id}')">
+        <div class="sbet">${ep.topic.substring(0,22)}...</div>
+        <div class="sbem">${ep.language||'en'} ${ep.audio_count?'🔊':''} ${ep.video_count?'🎬':''}</div>
+      </div>`).join('')||'<div style="font-size:10px;color:var(--mu)">No episodes</div>';
+  }catch(e){}
+}
+if(API)loadSbEps();
+
+// Pipeline
+async function loadPipeEps(){
+  let url;try{url=getAPI();}catch{return;}
+  try{
+    const r=await fetch(url+'/api/episodes',{mode:'cors'}),eps=await r.json();
+    const sel=document.getElementById('pEpSel');
+    sel.innerHTML='<option value="">-- Select --</option>'+eps.map(ep=>`<option value="${ep.episode_id}">${ep.topic.substring(0,32)} (${new Date(ep.created_at*1000).toLocaleDateString()})</option>`).join('');
+  }catch(e){}
+}
+function selPipeEp(){
+  curEpId=document.getElementById('pEpSel').value;
+  if(curEpId){document.getElementById('pEpInfo').textContent='ID: '+curEpId;document.getElementById('pp1').textContent='Selected';document.getElementById('pp1').className='pps r';}
+}
+async function pVoices(){
+  if(!curEpId){toast('Episode select karo','error');return;}
+  let url;try{url=getAPI();}catch{return;}
+  document.getElementById('pp2').textContent='Running...';document.getElementById('pp2').className='pps rn';
+  try{
+    await fetch(url+'/api/generate-all-voices',{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({episode_id:curEpId,language:'english'})});
+    document.getElementById('pp2').textContent='Done ✓';document.getElementById('pp2').className='pps r';
+    toast('Voices ready!','success');
+  }catch(e){document.getElementById('pp2').textContent='Error';document.getElementById('pp2').className='pps e';toast(e.message,'error');}
+}
+async function pVideos(){
+  if(!curEpId){toast('Episode select karo','error');return;}
+  let url;try{url=getAPI();}catch{return;}
+  const engine=document.getElementById('pEngine').value;
+  document.getElementById('pp3').textContent='Running...';document.getElementById('pp3').className='pps rn';
+  let done=0;
+  for(const anchor of['priya','raj','vik']){
+    try{
+      const r=await fetch(url+'/api/generate-video',{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({episode_id:curEpId,anchor_id:anchor,engine})});
+      const d=await r.json();if(d.status==='done')done++;
+    }catch(e){}
+  }
+  document.getElementById('pp3').textContent=done+'/3 ✓';document.getElementById('pp3').className=done===3?'pps r':'pps rn';
+  toast(done+'/3 videos ready!',done===3?'success':'info');
+}
+function pDl(){
+  if(!curEpId){toast('Episode select karo','error');return;}
+  const url=getAPI();window.open(url+'/api/episodes/'+curEpId,'_blank');
+  document.getElementById('pp4').textContent='Done ✓';document.getElementById('pp4').className='pps r';
+}
+function showPremiereModal(){showModal('🎞️ Premiere Pro',`<b>1.</b> 1920×1080 | 25fps<br><br><b>2. Split Screen:</b><br>Priya: Scale 33%, X=320<br>Raj: Scale 33%, X=960<br>Vik: Scale 33%, X=1600<br><br><b>3. Lower Thirds:</b><br>PRIYA | LIBERAL (Blue)<br>RAJ | EDITOR (Gold)<br>VIK | CONSERVATIVE (Red)<br><br><b>4.</b> News Ticker bottom<br><b>5.</b> Export: H.264 → YouTube 1080p`);}
+function showYTModal(){showModal('▶️ YouTube',`<b>Title:</b> [Topic] Par AI Debate<br><b>Tags:</b> ai debate, ai news<br><b>Category:</b> News & Politics`);}
+</script>
+</body>
+</html>
